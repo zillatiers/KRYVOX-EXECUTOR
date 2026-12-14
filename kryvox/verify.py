@@ -15,6 +15,7 @@ import hashlib
 import io
 import os
 import plistlib
+import struct
 import sys
 import zipfile
 
@@ -22,7 +23,9 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "delta-strip"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from macho import MachO  # noqa: E402
+import inject  # noqa: E402
 
 DIST = os.path.join(ROOT, "dist")
 SRC_APP = os.path.join(ROOT, "delta-2748", "Payload", "Roblox.app")
@@ -88,11 +91,42 @@ def main():
         hits = [f"{k}:{sum(k.lower() in n.lower() for n in names)}" for k in banned]
         check("no license-patch residue", all(h.endswith(":0") for h in hits), " ".join(hits))
 
-        # 3. main binary integrity vs source payload
+        # 3. main binary integrity vs source payload, allowing exactly the
+        #    one LC_LOAD_DYLIB we inject for the key-gate neutralizer
         src_bin = open(os.path.join(SRC_APP, "Roblox"), "rb").read()
         out_bin = z.read(app_prefix + "Roblox")
-        check("main binary unchanged", sha(src_bin) == sha(out_bin),
-              f"{sha(out_bin)[:16]}… vs {sha(src_bin)[:16]}…")
+        try:
+            injected = inject.has_dylib(out_bin)
+            rebuilt = inject.strip_dylib(out_bin) if injected else b""
+            exact = sha(rebuilt) == sha(src_bin)
+        except Exception as e:
+            injected, exact = False, False
+            print(f"        inject parse error: {e}")
+        check("main binary = source + LC_LOAD_DYLIB(KRYVOXAuth)", injected and exact,
+              f"{sha(out_bin)[:16]}… / {len(out_bin) - len(src_bin):+d} bytes")
+
+        # 3b. the neutralizer dylib itself must ship, be a thin arm64 dylib,
+        #     carry our install name, and have a constructor to run
+        auth_name = app_prefix + "KRYVOXAuth.dylib"
+        auth_ok = False
+        detail = "missing"
+        if auth_name in names:
+            ad = z.read(auth_name)
+            try:
+                ah = inject._hdr(ad)
+                cmds = list(inject._commands(ad))
+                id_name = next((nm for _o, c, _s, nm in cmds
+                                if c == inject.LC_ID_DYLIB), "")
+                has_init = any(c == inject.LC_SEGMENT_64
+                               and (b"__mod_init_func" in ad[o:o + cs]
+                                    or b"__init_offsets" in ad[o:o + cs])
+                               for o, c, cs, _n in cmds)
+                auth_ok = (ah["filetype"] == 6 and ah["cputype"] == 0x0100000C
+                           and id_name == inject.DYLIB_NAME and has_init)
+                detail = f"filetype={ah['filetype']} id={id_name} init={has_init}"
+            except Exception as e:
+                detail = f"parse error: {e}"
+        check("key-gate neutralizer dylib valid", auth_ok, detail)
 
         # 4. dlt.zip validity
         atlas = z.read(app_prefix + "gloop/dlt.zip")
@@ -124,6 +158,7 @@ def main():
         machos = [
             app_prefix + "Roblox",
             app_prefix + "libgloop.dylib",
+            app_prefix + "KRYVOXAuth.dylib",
             app_prefix + "Frameworks/RobloxLib.framework/RobloxLib",
             app_prefix + "Frameworks/Reaper.framework/Reaper",
             app_prefix + "Frameworks/Persona2.framework/Persona2",

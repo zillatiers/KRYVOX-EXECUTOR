@@ -1,0 +1,10 @@
+--- !tapi-tbd
+tbd-version: 4
+targets: [ arm64-ios ]
+install-name: '/usr/lib/libSystem.B.dylib'
+current-version: 1311
+compatibility-version: 1
+exports:
+  - targets: [ arm64-ios ]
+    symbols: [ _malloc, _free, _memcpy, _memset, _memmove, _abort, _dladdr, _objc_msgSend ]
+...

@@ -26,6 +26,8 @@ import zipfile
 
 from PIL import Image, ImageChops
 
+import inject
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC_APP = os.path.join(ROOT, "delta-2748", "Payload", "Roblox.app")
@@ -318,9 +320,33 @@ def strip_tree(report_lines: list[str]):
         report_lines.append(f"    - {r}")
 
 
+# ---------------------------------------------------------------- key gate
+
+def install_key_bypass(report_lines: list[str]):
+    """Ship KRYVOXAuth.dylib and point the main binary at it.
+
+    The dylib installs itself from __DATA,__mod_init_func, silences the
+    engine's app-lifecycle observer, and wraps the UIViewController
+    presentViewController:animated:completion: entry point so the runtime
+    "BAT" key-gate controller is never shown.
+    """
+    src = os.path.join(HERE, "auth", "KRYVOXAuth.dylib")
+    if not os.path.isfile(src):
+        raise SystemExit("missing kryvox/auth/KRYVOXAuth.dylib — build kvx-auth first")
+    dst = os.path.join(APP, "KRYVOXAuth.dylib")
+    shutil.copy2(src, dst)
+    res = inject.add_dylib(os.path.join(APP, "Roblox"))
+    report_lines.append(
+        f"  key-gate bypass: KRYVOXAuth.dylib {os.path.getsize(dst):,} bytes; "
+        f"LC_LOAD_DYLIB {'added' if res['added'] else 'already present'} "
+        f"({res['cmd_size']} B, slack left {res.get('slack_after', 0)} B)"
+    )
+
+
 # ---------------------------------------------------------------- pack
 
-EXEC_NAMES = {"Roblox", "libgloop.dylib", "Reaper", "Persona2", "RobloxLib"}
+EXEC_NAMES = {"Roblox", "libgloop.dylib", "Reaper", "Persona2", "RobloxLib",
+              "KRYVOXAuth.dylib"}
 
 
 def pack_ipa(out_path: str, report_lines: list[str]):
@@ -362,27 +388,30 @@ def main():
 
     if os.path.isdir(APP):
         shutil.rmtree(APP)
-    log("[1/6] copy payload")
+    log("[1/7] copy payload")
     shutil.copytree(SRC_APP, APP)
     log(f"  {sum(len(f) for _, _, f in os.walk(APP)):,} files staged")
 
-    log("[2/6] strip")
+    log("[2/7] strip")
     strip_tree(REPORT)
 
-    log("[3/6] plist")
+    log("[3/7] plist")
     rewrite_plist(REPORT)
 
-    log("[4/6] icons")
+    log("[4/7] icons")
     install_icons(REPORT)
 
-    log("[5/6] menu atlas")
+    log("[5/7] menu atlas")
     atlas_out = os.path.join(APP, "gloop", "dlt.zip")
     tmp_atlas = os.path.join(BUILD, "_dlt.zip")
     build_menu_atlas(tmp_atlas, REPORT)
     shutil.move(tmp_atlas, atlas_out)
     REPORT.append(f"  dlt.zip sha256: {sha256_file(atlas_out)}")
 
-    log("[6/6] pack ipa")
+    log("[6/7] key gate")
+    install_key_bypass(REPORT)
+
+    log("[7/7] pack ipa")
     version = "2.748.1526"
     with open(os.path.join(APP, "Info.plist"), "rb") as f:
         pl = plistlib.load(f)

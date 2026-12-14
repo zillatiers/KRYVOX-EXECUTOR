@@ -6,3 +6,4 @@
 *.json    text eol=lf
 *.png     binary
 *.ipa     binary
+*.dylib   binary

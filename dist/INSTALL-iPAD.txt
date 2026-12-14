@@ -31,11 +31,14 @@ KRYVOX 2.748.1526 — iPad install sheet
      and gg.kryvox.mobile.RBNotificationServiceExtension).
    - Confirm the device is on iOS 14.0 or newer.
 
-7. Note on the key prompt:
-   The rebrand does not remove Delta's key gate — the gate is served at runtime
-   by Delta's backend, not stored in the IPA. On first inject the executor may
-   still ask for a key.
+7. Key prompt:
+   The IPA carries KRYVOXAuth.dylib, which is loaded by the main binary at
+   launch and suppresses Delta's runtime key-gate controller before it can be
+   presented. Nothing to configure, no key to enter.
+   If a build ever still shows the prompt, the gate class or presentation path
+   changed upstream — the dylib is inert in that case, not harmful.
 
 SHA-256
-   KRYVOX-2.748.1526.ipa   8db56e176f40493218bbb262281d4a1c717c74f864cec3bf9c0840df4bc6687e
+   KRYVOX-2.748.1526.ipa   c16f0729303563cf3f27f3e6086099e313d3867ce8de04b970d1356240c3724e
+   KRYVOXAuth.dylib        f04424cef162be06f5b5442db1e41eac489ff0641902a9b96117244cf9a0e2d7
    KRYVOX_Hub.lua          1d166be7e16a3db9f4baa432b98236df9acdca2e4072cc76e73d80a1f9092502
