@@ -1,0 +1,30 @@
+[1/6] copy payload
+  2,395 files staged
+[2/6] strip
+  stripped: 13 entries
+    - ARCHITECTURE.md
+    - README.md
+    - _CodeSignature/
+    - SC_Info/
+    - Frameworks/Persona2.framework/_CodeSignature/
+    - Frameworks/Persona2.framework/SC_Info/
+    - Frameworks/Reaper.framework/_CodeSignature/
+    - Frameworks/RobloxLib.framework/_CodeSignature/
+    - Frameworks/RobloxLib.framework/SC_Info/
+    - PlugIns/RBNotificationServiceExtension.appex/_CodeSignature/
+    - PlugIns/RBNotificationServiceExtension.appex/SC_Info/
+    - PlugIns/RBWidgetExtension.appex/_CodeSignature/
+    - PlugIns/RBWidgetExtension.appex/SC_Info/
+[3/6] plist
+  Info.plist: bundle=gg.kryvox.mobile name=KRYVOX version=2.748.1526
+  RBNotificationServiceExtension.appex: bundle=gg.kryvox.mobile.RBNotificationServiceExtension
+  RBWidgetExtension.appex: bundle=gg.kryvox.mobile.RBWidgetExtension
+[4/6] icons
+  icons: 8 sizes written (primary + alternates)
+[5/6] menu atlas
+  dlt.zip: 44 theming edits, 30 carried
+  dlt.zip sha256: b545b6d6e0ae763d724365641379db80233cd89523ce9165ccece2493ac3cc6b
+[6/6] pack ipa
+  ipa: dist\KRYVOX-2.748.1526.ipa  151,927,349 bytes
+  ipa sha256: 8db56e176f40493218bbb262281d4a1c717c74f864cec3bf9c0840df4bc6687e
+  hub script sha256: 1d166be7e16a3db9f4baa432b98236df9acdca2e4072cc76e73d80a1f9092502

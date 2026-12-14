@@ -1,0 +1,41 @@
+KRYVOX 2.748.1526 — iPad install sheet
+======================================
+
+1. Get these two files onto the iPad (AirDrop / Files / iCloud):
+     KRYVOX-2.748.1526.ipa
+     KRYVOX_Hub.lua
+
+2. Sign and install the IPA (pick one):
+   ESIGN        Sign -> choose IPA -> Sign with your cert -> Install
+   FEATHER      Import -> Sign -> choose cert + profile -> Install
+   SIDELOADLY   sideloadly.exe -i KRYVOX-2.748.1526.ipa -a your@apple.id
+   The IPA is unsigned on purpose; the signer writes fresh signatures for
+   the app, all frameworks and both app extensions.
+
+3. Trust the developer once if prompted:
+   Settings -> General -> VPN & Device Management -> your cert -> Trust.
+
+4. Launch KRYVOX. The Roblox engine loads as normal (Delta engine underneath,
+   KRYVOX branding + themed menu atlas on top).
+
+5. LOAD THE NEW UI:
+   Open the executor console, paste ALL of KRYVOX_Hub.lua, hit Execute.
+   To auto-load every session: paste it into the executor's Auto-Execute box.
+   A dark KRYVOX dashboard appears: Home / Scripts / Console / Settings.
+   Tap the X -> collapses to a floating K puck bottom-right; tap puck to reopen.
+
+6. If the app quits on launch:
+   - Re-sign with the matching provisioning profile (bundle id gg.kryvox.mobile
+     must be included in the profile, or let the signer change the bundle id —
+     it will move the two appex ids with it: gg.kryvox.mobile.RBWidgetExtension
+     and gg.kryvox.mobile.RBNotificationServiceExtension).
+   - Confirm the device is on iOS 14.0 or newer.
+
+7. Note on the key prompt:
+   The rebrand does not remove Delta's key gate — the gate is served at runtime
+   by Delta's backend, not stored in the IPA. On first inject the executor may
+   still ask for a key.
+
+SHA-256
+   KRYVOX-2.748.1526.ipa   8db56e176f40493218bbb262281d4a1c717c74f864cec3bf9c0840df4bc6687e
+   KRYVOX_Hub.lua          1d166be7e16a3db9f4baa432b98236df9acdca2e4072cc76e73d80a1f9092502
